@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTRX Parts Module — Browse by Category Prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #1a1f2e;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+  }
+
+  /* Top bar */
+  .top-bar {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .app-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .app-subtitle { color: #8b9bb4; font-size: 13px; margin-top: 2px; }
+
+  /* Mode toggle */
+  .mode-toggle {
+    display: flex;
+    background: #2a3147;
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .mode-btn {
+    padding: 8px 16px;
+    border-radius: 7px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+    color: #8b9bb4;
+    background: transparent;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: #1a1f2e;
+  }
+
+  /* Prototype area */
+  .prototype-area {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  /* Phone frame */
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .phone-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .label-current { background: #ff6b6b22; color: #ff6b6b; }
+  .label-proposed { background: #4ecdc422; color: #4ecdc4; }
+
+  .phone-frame {
+    width: 320px;
+    height: 650px;
+    background: #000;
+    border-radius: 44px;
+    padding: 12px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 2px #3a3f52;
+    position: relative;
+  }
+  .phone-notch {
+    width: 100px;
+    height: 28px;
+    background: #000;
+    border-radius: 0 0 18px 18px;
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: #f5f5f7;
+    border-radius: 34px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Screen slides */
+  .screen {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #f5f5f7;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border-radius: 34px;
+    overflow: hidden;
+  }
+  .screen.active { transform: translateX(0); }
+  .screen.prev { transform: translateX(-30%); }
+
+  /* Screen: Services grid */
+  .screen-services { background: #f0f2f8; }
+  .services-header {
+    background: #fff;
+    padding: 52px 20px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e5e8f0;
+  }
+  .services-total { font-size: 22px; font-weight: 700; color: #1a1f2e; }
+  .services-subtitle { font-size: 11px; color: #8b9bb4; }
+  .price-tag { font-size: 20px; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: #e5e8f0;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .service-item {
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 8px 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .service-item:hover { background: #f0f4ff; }
+  .service-item.parts-item { background: #fff; }
+  .service-icon {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 2px solid #2563EB;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 6px;
+    color: #2563EB;
+  }
+  .service-item.adas-item .service-icon { background: #2563EB; color: #fff; border-color: #2563EB; }
+  .service-name { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: #1a1f2e; }
+  .service-price { font-size: 10px; color: #8b9bb4; margin-top: 2px; }
+  .service-item.adas-item .service-price { color: #2563EB; font-weight: 600; }
+
+  .bottom-nav {
+    background: #fff;
+    border-top: 1px solid #e5e8f0;
+    display: flex;
+    padding: 8px 0 16px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 9px;
+    color: #8b9bb4;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: #2563EB; }
+  .nav-item.active .nav-icon { border-bottom: 2px solid #2563EB; padding-bottom: 6px; }
+  .nav-icon { font-size: 18px; }
+
+  /* Screen: Part Type */
+  .screen-parttype { background: #f5f5f7; }
+  .screen-header {
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 52px 20px 16px;
+    border-bottom: 1px solid #e8eaf0;
+    position: relative;
+  }
+  .back-btn {
+    font-size: 20px;
+    cursor: pointer;
+    color: #1a1f2e;
+    padding: 4px 8px 4px 0;
+    transition: opacity 0.15s;
+  }
+  .back-btn:hover { opacity: 0.6; }
+  .screen-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1f2e;
+  }
+  .close-btn {
+    margin-left: auto;
+    width: 36px; height: 36px;
+    background: #e8eaf0;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    color: #1a1f2e;
+  }
+
+  .select-label {
+    font-size: 13px;
+    color: #b0b8cc;
+    padding: 20px 20px 12px;
+  }
+  .type-list { flex: 1; }
+  .type-item {
+    background: #fff;
+    padding: 18px 20px;
+    border-bottom: 1px solid #f0f2f8;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1f2e;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .type-item:hover { background: #f0f4ff; }
+  .type-item.oem-item { color: #1a1f2e; }
+
+  /* Screen: OEM Search (Current) */
+  .screen-search-view { background: #f5f5f7; }
+  .oem-header {
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 52px 16px 14px;
+    border-bottom: 1px solid #e8eaf0;
+    position: relative;
+    gap: 8px;
+  }
+  .browse-toggle {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #2563EB;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toggle-icon { font-size: 14px; }
+
+  .search-bar-wrap { padding: 14px 16px 8px; }
+  .search-bar {
+    background: #e8eaf0;
+    border-radius: 24px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #8b9bb4;
+  }
+  .search-icon { font-size: 14px; }
+
+  .quick-search-label {
+    font-size: 12px;
+    color: #b0b8cc;
+    padding: 12px 16px 8px;
+  }
+  .quick-items { flex: 1; }
+  .quick-item {
+    background: #fff;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f2f8;
+    font-size: 15px;
+    color: #1a1f2e;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .quick-item:hover { background: #f0f4ff; }
+
+  /* Screen: OEM Browse (Proposed default) */
+  .screen-browse-view { background: #f5f5f7; }
+  .oem-browse-header {
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 52px 16px 14px;
+    border-bottom: 1px solid #e8eaf0;
+    position: relative;
+    gap: 8px;
+  }
+  .search-toggle {
+    margin-left: auto;
+    width: 36px; height: 36px;
+    background: #e8eaf0;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    cursor: pointer;
+    color: #1a1f2e;
+    transition: background 0.15s;
+  }
+  .search-toggle:hover { background: #d0d8f0; }
+
+  .select-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #8b9bb4;
+    padding: 16px 16px 8px;
+    text-transform: uppercase;
+  }
+  .category-list { flex: 1; }
+  .category-item {
+    background: #fff;
+    padding: 18px 20px;
+    border-bottom: 1px solid #f0f2f8;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1f2e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .category-item:hover { background: #f0f4ff; }
+  .category-chevron { color: #b0b8cc; font-size: 13px; }
+
+  /* Screen: Subcategory */
+  .screen-subcategory { background: #f5f5f7; }
+  .subcategory-list { flex: 1; }
+  .subcategory-item {
+    background: #fff;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f2f8;
+    font-size: 14px;
+    color: #1a1f2e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .subcategory-item:hover { background: #f0f4ff; }
+
+  /* Screen: Part Added */
+  .screen-added { background: #f5f5f7; }
+  .added-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .added-icon { font-size: 56px; margin-bottom: 16px; }
+  .added-title { font-size: 20px; font-weight: 700; color: #1a1f2e; margin-bottom: 8px; }
+  .added-subtitle { font-size: 14px; color: #8b9bb4; line-height: 1.5; margin-bottom: 24px; }
+  .added-part {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 24px;
+    border: 1px solid #e5e8f0;
+  }
+  .added-part-name { font-size: 14px; font-weight: 700; color: #1a1f2e; }
+  .added-part-cat { font-size: 12px; color: #8b9bb4; margin-top: 3px; }
+  .added-part-price { font-size: 16px; font-weight: 700; color: #2563EB; margin-top: 8px; }
+  .done-btn {
+    background: #2563EB;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.15s;
+  }
+  .done-btn:hover { background: #1d4ed8; }
+
+  /* Annotations panel */
+  .annotations {
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 56px;
+  }
+  .annotation {
+    background: #2a3147;
+    border-radius: 12px;
+    padding: 14px 16px;
+    border-left: 3px solid #4ecdc4;
+  }
+  .annotation.change { border-left-color: #4ecdc4; }
+  .annotation.note { border-left-color: #f7b731; }
+  .annotation-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #4ecdc4;
+    margin-bottom: 6px;
+  }
+  .annotation.note .annotation-title { color: #f7b731; }
+  .annotation-body {
+    font-size: 12px;
+    color: #c5d0e4;
+    line-height: 1.5;
+  }
+
+  /* Steps breadcrumb */
+  .steps {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .step-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #3a3f52;
+    transition: background 0.2s;
+  }
+  .step-dot.active { background: #fff; }
+
+  /* Info bar */
+  .info-bar {
+    width: 100%;
+    max-width: 900px;
+    background: #2a3147;
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .info-icon { font-size: 18px; }
+  .info-text { font-size: 12px; color: #8b9bb4; line-height: 1.4; }
+  .info-text strong { color: #c5d0e4; }
+
+  .highlight-badge {
+    display: inline-block;
+    background: #4ecdc422;
+    color: #4ecdc4;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <div class="app-title">MTRX Parts Module</div>
+    <div class="app-subtitle">Browse by Category — Default View Prototype</div>
+  </div>
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="setMode('side-by-side')">Side by Side</button>
+    <button class="mode-btn" onclick="setMode('current')">Current</button>
+    <button class="mode-btn" onclick="setMode('proposed')">Proposed</button>
+  </div>
+</div>
+
+<div class="prototype-area" id="protoArea">
+
+  <!-- CURRENT FLOW -->
+  <div class="phone-wrap" id="currentWrap">
+    <div class="phone-label label-current">Current — Search Default</div>
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+
+        <!-- Screen 1: Services -->
+        <div class="screen screen-services active" id="c-services">
+          <div class="services-header">
+            <div>
+              <div class="services-total">$390.00</div>
+              <div class="services-subtitle">Grand Total</div>
+            </div>
+            <div class="price-tag">🏷</div>
+          </div>
+          <div class="services-grid">
+            <div class="service-item" onclick="goTo('c','parttype','services')">
+              <div class="service-icon">🔧</div>
+              <div class="service-name">PDR</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🌨</div>
+              <div class="service-name">HAIL</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">📐</div>
+              <div class="service-name">PRICE-A-DENT™</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🧰</div>
+              <div class="service-name">R&I / R&R</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">⚙️</div>
+              <div class="service-name">MECHANICAL</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item parts-item" onclick="goTo('c','parttype','services')" style="background:#eff6ff;">
+              <div class="service-icon" style="border-color:#2563EB;color:#2563EB;">⬡</div>
+              <div class="service-name" style="color:#2563EB;">PARTS</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🖌</div>
+              <div class="service-name">PAINT & BODY</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">💺</div>
+              <div class="service-name">INTERIOR</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🧴</div>
+              <div class="service-name">DETAIL</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item adas-item">
+              <div class="service-icon">📡</div>
+              <div class="service-name">ADAS</div>
+              <div class="service-price">$390.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🪟</div>
+              <div class="service-name">TINT</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">☰</div>
+              <div class="service-name">MISC</div>
+              <div class="service-price">$0.00</div>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="nav-item"><div class="nav-icon">🚗</div>VEHICLE INFO</div>
+            <div class="nav-item active"><div class="nav-icon">🔧</div>SERVICES</div>
+            <div class="nav-item"><div class="nav-icon">📷</div>MEDIA</div>
+            <div class="nav-item"><div class="nav-icon">⚖️</div>COM PRICING</div>
+          </div>
+        </div>
+
+        <!-- Screen 2: Part Type -->
+        <div class="screen screen-parttype" id="c-parttype">
+          <div class="screen-header">
+            <div class="back-btn" onclick="goTo('c','services','parttype')">←</div>
+            <div class="screen-title">RFF</div>
+          </div>
+          <div class="select-label">Select part type</div>
+          <div class="type-list">
+            <div class="type-item oem-item" onclick="goTo('c','oem-search','parttype')">OEM</div>
+            <div class="type-item">AFTERMARKET</div>
+            <div class="type-item">USED</div>
+            <div class="type-item">OTHER</div>
+            <div class="type-item">OEM MANUAL ENTRY</div>
+          </div>
+        </div>
+
+        <!-- Screen 3: OEM Search (CURRENT DEFAULT) -->
+        <div class="screen screen-search-view" id="c-oem-search">
+          <div class="oem-header">
+            <div class="back-btn" onclick="goTo('c','parttype','oem-search')">←</div>
+            <div class="screen-title">OEM</div>
+            <div class="browse-toggle" onclick="goTo('c','oem-browse-c','oem-search')">
+              BROWSE BY CATEGORY <span class="toggle-icon">☰</span>
+            </div>
+            <div class="close-btn" style="margin-left:0;">✕</div>
+          </div>
+          <div class="search-bar-wrap">
+            <div class="search-bar">
+              <span class="search-icon">🔍</span>
+              Search Parts...
+            </div>
+          </div>
+          <div class="quick-search-label">Quick Search</div>
+          <div class="quick-items">
+            <div class="quick-item">Headlamp</div>
+            <div class="quick-item">Fender Flare</div>
+            <div class="quick-item">Fender</div>
+          </div>
+        </div>
+
+        <!-- Screen 4: Browse by Category (reached via toggle) -->
+        <div class="screen screen-browse-view" id="c-oem-browse-c">
+          <div class="oem-browse-header">
+            <div class="back-btn" onclick="goTo('c','oem-search','oem-browse-c')">←</div>
+            <div class="screen-title">OEM</div>
+            <div class="close-btn">✕</div>
+          </div>
+          <div class="select-group-label">Select Group</div>
+          <div class="category-list">
+            <div class="category-item" onclick="goTo('c','subcategory-c','oem-browse-c')">BODY <span class="category-chevron">›</span></div>
+            <div class="category-item">ELECTRIC PROPULSION SYSTEM <span class="category-chevron">›</span></div>
+            <div class="category-item">ELECTRICAL <span class="category-chevron">›</span></div>
+            <div class="category-item">EXTERIOR <span class="category-chevron">›</span></div>
+          </div>
+        </div>
+
+        <!-- Screen 5: Subcategory -->
+        <div class="screen screen-subcategory" id="c-subcategory-c">
+          <div class="screen-header">
+            <div class="back-btn" onclick="goTo('c','oem-browse-c','subcategory-c')">←</div>
+            <div class="screen-title">Body</div>
+            <div class="close-btn">✕</div>
+          </div>
+          <div class="subcategory-list">
+            <div class="subcategory-item">Body Hardware <span class="category-chevron">›</span></div>
+            <div class="subcategory-item">Bumpers <span class="category-chevron">›</span></div>
+            <div class="subcategory-item">Doors & Door Parts <span class="category-chevron">›</span></div>
+            <div class="subcategory-item" onclick="goTo('c','added-c','subcategory-c')">Exterior Trim — Front Door ✓ <span class="category-chevron">›</span></div>
+            <div class="subcategory-item">Hood & Components <span class="category-chevron">›</span></div>
+            <div class="subcategory-item">Quarter Panels <span class="category-chevron">›</span></div>
+          </div>
+        </div>
+
+        <!-- Screen 6: Part Added -->
+        <div class="screen screen-added" id="c-added-c">
+          <div class="screen-header">
+            <div class="back-btn" onclick="goTo('c','subcategory-c','added-c')">←</div>
+            <div class="screen-title">OEM</div>
+            <div class="close-btn">✕</div>
+          </div>
+          <div class="added-content">
+            <div class="added-icon">✅</div>
+            <div class="added-title">Part Added</div>
+            <div class="added-subtitle">Belt Molding — Front Door has been added to your estimate.</div>
+            <div class="added-part">
+              <div class="added-part-name">Belt Molding — Front Door</div>
+              <div class="added-part-cat">Body › Exterior Trim — Front Door</div>
+              <div class="added-part-price">$48.00</div>
+            </div>
+            <button class="done-btn" onclick="goTo('c','services','added-c')">Back to Services</button>
+          </div>
+        </div>
+
+      </div><!-- phone-screen -->
+    </div><!-- phone-frame -->
+    <div class="steps" id="c-steps">
+      <div class="step-dot active" id="c-dot-services"></div>
+      <div class="step-dot" id="c-dot-parttype"></div>
+      <div class="step-dot" id="c-dot-oem-search"></div>
+      <div class="step-dot" id="c-dot-oem-browse-c"></div>
+      <div class="step-dot" id="c-dot-subcategory-c"></div>
+      <div class="step-dot" id="c-dot-added-c"></div>
+    </div>
+  </div>
+
+  <!-- ANNOTATIONS (side-by-side mode only) -->
+  <div class="annotations" id="annotationsPanel">
+    <div class="annotation change">
+      <div class="annotation-title">🔄 Key Change</div>
+      <div class="annotation-body">OEM now opens directly to <strong>Browse by Category</strong>. No extra tap needed. Search is still one tap away via the search icon.</div>
+    </div>
+    <div class="annotation note">
+      <div class="annotation-title">⚡ Why</div>
+      <div class="annotation-body">Support teams have been routing users to Browse by Category for over a year. Search produces noisy results (e.g., belt molding returns serpentine belts).</div>
+    </div>
+    <div class="annotation change">
+      <div class="annotation-title">📌 Tap to explore</div>
+      <div class="annotation-body">Tap <strong>PARTS</strong> on the Services screen to start the flow. Each phone is interactive — compare the steps side by side.</div>
+    </div>
+  </div>
+
+  <!-- PROPOSED FLOW -->
+  <div class="phone-wrap" id="proposedWrap">
+    <div class="phone-label label-proposed">Proposed — Browse by Category Default <span class="highlight-badge">NEW</span></div>
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+
+        <!-- Screen 1: Services -->
+        <div class="screen screen-services active" id="p-services">
+          <div class="services-header">
+            <div>
+              <div class="services-total">$390.00</div>
+              <div class="services-subtitle">Grand Total</div>
+            </div>
+            <div class="price-tag">🏷</div>
+          </div>
+          <div class="services-grid">
+            <div class="service-item">
+              <div class="service-icon">🔧</div>
+              <div class="service-name">PDR</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🌨</div>
+              <div class="service-name">HAIL</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">📐</div>
+              <div class="service-name">PRICE-A-DENT™</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🧰</div>
+              <div class="service-name">R&I / R&R</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">⚙️</div>
+              <div class="service-name">MECHANICAL</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item parts-item" onclick="goTo('p','parttype','services')" style="background:#eff6ff;">
+              <div class="service-icon" style="border-color:#2563EB;color:#2563EB;">⬡</div>
+              <div class="service-name" style="color:#2563EB;">PARTS</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🖌</div>
+              <div class="service-name">PAINT & BODY</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">💺</div>
+              <div class="service-name">INTERIOR</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🧴</div>
+              <div class="service-name">DETAIL</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item adas-item">
+              <div class="service-icon">📡</div>
+              <div class="service-name">ADAS</div>
+              <div class="service-price">$390.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">🪟</div>
+              <div class="service-name">TINT</div>
+              <div class="service-price">$0.00</div>
+            </div>
+            <div class="service-item">
+              <div class="service-icon">☰</div>
+              <div class="service-name">MISC</div>
+              <div class="service-price">$0.00</div>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="nav-item"><div class="nav-icon">🚗</div>VEHICLE INFO</div>
+            <div class="nav-item active"><div class="nav-icon">🔧</div>SERVICES</div>
+            <div class="nav-item"><div class="nav-icon">📷</div>MEDIA</div>
+            <div class="nav-item"><div class="nav-icon">⚖️</div>COM PRICING</div>
+          </div>
+        </div>
+
+        <!-- Screen 2: Part Type -->
+        <div class="screen screen-parttype" id="p-parttype">
+          <div class="screen-header">
+            <div class="back-btn" onclick="goTo('p','services','parttype')">←</div>
+            <div class="screen-title">RFF</div>
+          </div>
+          <div class="select-label">Select part type</div>
+          <div class="type-list">
+            <div class="type-item oem-item" onclick="goTo('p','oem-browse','parttype')">OEM</div>
+            <div class="type-item">AFTERMARKET</div>
+            <div class="type-item">USED</div>
+            <div class="type-item">OTHER</div>
+            <div class="type-item">OEM MANUAL ENTRY</div>
+          </div>
+        </div>
+
+        <!-- Screen 3: OEM Browse BY CATEGORY (PROPOSED DEFAULT) -->
+        <div class="screen screen-browse-view" id="p-oem-browse" style="border-top: 3px solid #4ecdc4;">
+          <div class="oem-browse-header">
+            <div class="back-btn" onclick="goTo('p','parttype','oem-browse')">←</div>
+            <div class="screen-title">OEM</div>
+            <div class="search-toggle" title="Search Parts" onclick="goTo('p','oem-search-p','oem-browse')">🔍</div>
+            <div class="close-btn">✕</div>
+          </div>
+          <div class="select-group-label">Select Group</div>
+          <div class="category-list">
+            <div class="category-item" onclick="goTo('p','subcategory-p','oem-browse')">BODY <span class="category-chevron">›</span></div>
+            <div class="category-item">ELECTRIC PROPULSION SYSTEM <span class="category-chevron">›</span></div>
+            <div class="category-item">ELECTRICAL <span class="category-chevron">›</span></div>
+            <div class="category-item">EXTERIOR <span class="category-chevron">›</span></div>
+          </div>
+        </div>
+
+        <!-- Screen 4: Search (accessible via icon) -->
+        <div class="screen screen-search-view" id="p-oem-search-p">
+          <div class="oem-header">
+            <div class="back-btn" onclick="goTo('p','oem-browse','oem-search-p')">←</div>
+            <div class="screen-title">OEM</div>
+            <div style="position:absolute;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:#8b9bb4;letter-spacing:0.5px;">SEARCH</div>
+            <div class="close-btn" style="margin-left:auto;">✕</div>
+          </div>
+          <div class="search-bar-wrap">
+            <div class="search-bar">
+              <span class="search-icon">🔍</span>
+              Search Parts...
+            </div>
+          </div>
+          <div class="quick-search-label">Quick Search</div>
+          <div class="quick-items">
+            <div class="quick-item">Headlamp</div>
+            <div class="quick-item">Fender Flare</div>
+            <div class="quick-item">Fender</div>
+          </div>
+        </div>
+
+        <!-- Screen 5: Subcategory -->
+        <div class="screen screen-subcategory" id="p-subcategory-p">
+          <div class="screen-header">
+            <div class="back-btn" onclick="goTo('p','oem-browse','subcategory-p')">←</div>
+            <div class="screen-title">Body</div>
+            <div class="close-btn">✕</div>
+          </div>
+          <div class="subcategory-list">
+            <div class="subcategory-item">Body Hardware <span class="category-chevron">›</span></div>
+            <div class="subcategory-item">Bumpers <span class="category-chevron">›</span></div>
+            <div class="subcategory-item">Doors & Door Parts <span class="category-chevron">›</span></div>
+            <div class="subcategory-item" onclick="goTo('p','added-p','subcategory-p')">Exterior Trim — Front Door ✓ <span class="category-chevron">›</span></div>
+            <div class="subcategory-item">Hood & Components <span class="category-chevron">›</span></div>
+            <div class="subcategory-item">Quarter Panels <span class="category-chevron">›</span></div>
+          </div>
+        </div>
+
+        <!-- Screen 6: Part Added -->
+        <div class="screen screen-added" id="p-added-p">
+          <div class="screen-header">
+            <div class="back-btn" onclick="goTo('p','subcategory-p','added-p')">←</div>
+            <div class="screen-title">OEM</div>
+            <div class="close-btn">✕</div>
+          </div>
+          <div class="added-content">
+            <div class="added-icon">✅</div>
+            <div class="added-title">Part Added</div>
+            <div class="added-subtitle">Belt Molding — Front Door has been added to your estimate.</div>
+            <div class="added-part">
+              <div class="added-part-name">Belt Molding — Front Door</div>
+              <div class="added-part-cat">Body › Exterior Trim — Front Door</div>
+              <div class="added-part-price">$48.00</div>
+            </div>
+            <button class="done-btn" onclick="goTo('p','services','added-p')">Back to Services</button>
+          </div>
+        </div>
+
+      </div><!-- phone-screen -->
+    </div><!-- phone-frame -->
+    <div class="steps" id="p-steps">
+      <div class="step-dot active" id="p-dot-services"></div>
+      <div class="step-dot" id="p-dot-parttype"></div>
+      <div class="step-dot" id="p-dot-oem-browse"></div>
+      <div class="step-dot" id="p-dot-subcategory-p"></div>
+      <div class="step-dot" id="p-dot-added-p"></div>
+    </div>
+  </div>
+
+</div><!-- prototype-area -->
+
+<div class="info-bar">
+  <div class="info-icon">💡</div>
+  <div class="info-text">
+    <strong>Current flow:</strong> Services → Parts → OEM → Search screen (Browse by Category is a secondary toggle, requires an extra tap) → Category Groups → Subcategory → Add part. &nbsp;&nbsp;
+    <strong>Proposed flow:</strong> Services → Parts → OEM → Category Groups immediately (1 fewer tap) → Subcategory → Add part. Search remains accessible via the 🔍 icon.
+  </div>
+</div>
+
+<script>
+const screens = {
+  c: ['services','parttype','oem-search','oem-browse-c','subcategory-c','added-c'],
+  p: ['services','parttype','oem-browse','oem-search-p','subcategory-p','added-p']
+};
+const currentScreen = { c: 'services', p: 'services' };
+
+function goTo(prefix, to, from) {
+  const prev = currentScreen[prefix];
+  if (prev === to) return;
+
+  // Deactivate current
+  const prevEl = document.getElementById(prefix + '-' + prev);
+  const toEl = document.getElementById(prefix + '-' + to);
+  if (!prevEl || !toEl) return;
+
+  prevEl.classList.remove('active');
+  prevEl.classList.add('prev');
+  toEl.classList.add('active');
+
+  setTimeout(() => { prevEl.classList.remove('prev'); }, 350);
+
+  currentScreen[prefix] = to;
+  updateDots(prefix, to);
+}
+
+function updateDots(prefix, active) {
+  const allDots = document.querySelectorAll('[id^="' + prefix + '-dot-"]');
+  allDots.forEach(d => d.classList.remove('active'));
+  const dot = document.getElementById(prefix + '-dot-' + active);
+  if (dot) dot.classList.add('active');
+}
+
+function setMode(mode) {
+  const cWrap = document.getElementById('currentWrap');
+  const pWrap = document.getElementById('proposedWrap');
+  const ann = document.getElementById('annotationsPanel');
+  const btns = document.querySelectorAll('.mode-btn');
+  btns.forEach((b,i) => {
+    b.classList.toggle('active', ['side-by-side','current','proposed'][i] === mode);
+  });
+
+  if (mode === 'side-by-side') {
+    cWrap.style.display = 'flex';
+    pWrap.style.display = 'flex';
+    ann.style.display = 'flex';
+  } else if (mode === 'current') {
+    cWrap.style.display = 'flex';
+    pWrap.style.display = 'none';
+    ann.style.display = 'none';
+  } else {
+    cWrap.style.display = 'none';
+    pWrap.style.display = 'flex';
+    ann.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>
